@@ -1,0 +1,74 @@
+{
+    "author": "",
+    "createdAt": "2026-12-16T18:32:44",
+    "creatingApplication": "IfcOpenShell 0.9.0post1+b5e509b",
+    "groups": [],
+    "id": "",
+    "metaObjects": [
+        {
+            "id": "0YvctVUKr0kugbFTf53O9L",
+            "longName": "Generated for BIM Inspector Server testing",
+            "name": "BIM Inspector Sample",
+            "type": "IfcProject"
+        },
+        {
+            "id": "1YvctVUKr0kugbFTf53O9M",
+            "name": "Sample Site",
+            "parent": "0YvctVUKr0kugbFTf53O9L",
+            "type": "IfcSite"
+        },
+        {
+            "id": "2YvctVUKr0kugbFTf53O9N",
+            "name": "Sample Building",
+            "parent": "1YvctVUKr0kugbFTf53O9M",
+            "type": "IfcBuilding"
+        },
+        {
+            "attributes": {
+                "elevation": 0.0
+            },
+            "id": "3YvctVUKr0kugbFTf53O9O",
+            "name": "Ground Floor",
+            "parent": "2YvctVUKr0kugbFTf53O9N",
+            "type": "IfcBuildingStorey"
+        },
+        {
+            "id": "7YvctVUKr0kugbFTf53O90",
+            "name": "Exterior Wall",
+            "parent": "3YvctVUKr0kugbFTf53O9O",
+            "type": "IfcWall"
+        },
+        {
+            "id": "7YvctVUKr0kugbFTf53O91",
+            "name": "Slab",
+            "parent": "3YvctVUKr0kugbFTf53O9O",
+            "type": "IfcSlab"
+        }
+    ],
+    "projectId": "0YvctVUKr0kugbFTf53O9L",
+    "projectUnits": {
+        "AREAUNIT": 1,
+        "LENGTHUNIT": 0,
+        "VOLUMEUNIT": 2
+    },
+    "properties": [],
+    "propertySets": [],
+    "schema": "IFC4",
+    "units": [
+        {
+            "className": "IfcSIUnit",
+            "name": "m",
+            "unitEnum": "LENGTHUNIT"
+        },
+        {
+            "className": "IfcSIUnit",
+            "name": "s",
+            "unitEnum": "AREAUNIT"
+        },
+        {
+            "className": "IfcSIUnit",
+            "name": "c",
+            "unitEnum": "VOLUMEUNIT"
+        }
+    ]
+}

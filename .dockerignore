@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+data/
+.git/
+.gitignore
+__pycache__/
+**/__pycache__/
+*.pyc
+.env
+*.log

@@ -1,0 +1,106 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bim}
+      POSTGRES_USER: ${POSTGRES_USER:-bim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bim} -d ${POSTGRES_DB:-bim}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 128m
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        IFCCONVERT_VERSION: ${IFCCONVERT_VERSION:-0.9.0post1}
+    image: ${BIM_IMAGE:-bim-connect-server:0.1.0}
+    user: "${BIM_UID:-1000}:${BIM_GID:-1000}"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bim}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-bim}
+      REDIS_URL: redis://redis:6379/${REDIS_DB:-0}
+      USE_QUEUE: "1"
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      DATA_DIR: /data
+      IFCCONVERT: /opt/ifcconvert/IfcConvert
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-2048}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ${BIM_DATA_DIR:-./data}:/data
+    ports:
+      - "${BIM_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2.0
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        IFCCONVERT_VERSION: ${IFCCONVERT_VERSION:-0.9.0post1}
+    image: ${BIM_IMAGE:-bim-connect-server:0.1.0}
+    command: ["python", "-m", "app.worker"]
+    user: "${BIM_UID:-1000}:${BIM_GID:-1000}"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bim}:${POSTGRES_PASSWORD:?}@db:5432/${POSTGRES_DB:-bim}
+      REDIS_URL: redis://redis:6379/${REDIS_DB:-0}
+      USE_QUEUE: "1"
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+      DATA_DIR: /data
+      IFCCONVERT: /opt/ifcconvert/IfcConvert
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-2048}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ${BIM_DATA_DIR:-./data}:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 4g
+    cpus: 3.0
+
+volumes:
+  pgdata:
+  redisdata:
